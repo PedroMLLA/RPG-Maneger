@@ -101,9 +101,37 @@
                     <button id="botao-regua" title="Medir distâncias">📏 Régua</button>
                     <button id="botao-iniciativa" title="Mostrar/esconder a iniciativa">⚔️ Iniciativa</button>
                     <button id="botao-escolher-mapa" title="Trocar a imagem do mapa">🗺️ Trocar mapa</button>
+                    <button id="botao-nevoa" title="Esconder partes do mapa dos jogadores">🌫️ Névoa</button>
 
                     <input type="file" id="arquivo-mapa" accept="image/*" hidden>
                 </div>
+
+                <!-- Controles da névoa (abre no botão 🌫️). Fica fora do #mapa,
+                     como a barra: clicar aqui não pinta nem arrasta o mapa. -->
+                <div id="painel-nevoa" hidden>
+                    <button id="nevoa-ligar" class="nevoa-ligar"></button>
+
+                    <div class="nevoa-controles">
+                        <div class="nevoa-grupo" role="group" aria-label="Pincel">
+                            <button class="nevoa-modo" data-modo="revelar" title="Pintar para mostrar">🔦 Revelar</button>
+                            <button class="nevoa-modo" data-modo="cobrir" title="Pintar para esconder de novo">🌫️ Cobrir</button>
+                        </div>
+
+                        <div class="nevoa-grupo" role="group" aria-label="Tamanho do pincel">
+                            <button class="nevoa-tamanho" data-tamanho="25" title="Pincel pequeno">P</button>
+                            <button class="nevoa-tamanho" data-tamanho="50" title="Pincel médio">M</button>
+                            <button class="nevoa-tamanho" data-tamanho="100" title="Pincel grande">G</button>
+                        </div>
+
+                        <div class="nevoa-grupo">
+                            <button id="nevoa-revelar-tudo">Revelar tudo</button>
+                            <button id="nevoa-cobrir-tudo">Cobrir tudo</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Círculo que mostra o tamanho do pincel embaixo do mouse -->
+                <div id="pincel-nevoa" hidden></div>
 
                 <div id="mapa">
 
@@ -409,6 +437,7 @@
     <script src="js/campanha-atual.js"></script>
     <script src="js/imagens.js"></script>
     <script src="js/tokens.js"></script>
+    <script src="js/nevoa.js"></script>
     <script src="js/ficha.js"></script>
     <script src="js/anuncios.js"></script>
     <script src="js/peso.js"></script>
@@ -420,6 +449,7 @@
     <script src="js/dados.js"></script>
     <script src="js/mapa.js"></script>
     <script src="js/regua.js"></script>
+    <script src="js/nevoa-mestre.js"></script>
     <script src="js/iniciativa.js"></script>
     <script src="js/tokens-mapa.js"></script>
     <script src="js/personagens.js"></script>

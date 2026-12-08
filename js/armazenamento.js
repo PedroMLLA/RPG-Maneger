@@ -37,6 +37,9 @@ const TIPOS_DE_DADO = {
     mapa:            { nome: "mapaPersonalizado", daCampanha: true, texto: true },
     imagens:         { nome: "imagensMestre",     daCampanha: true },
 
+    // Névoa do mapa: se está ligada e o que o mestre já revelou (nevoa.js)
+    nevoa:           { nome: "nevoa",             daCampanha: true },
+
     // Anúncio na tela dos jogadores ("Nero está morrendo"). É da campanha
     // para chegar, pelo banco, aos jogadores de outros aparelhos.
     anuncio:         { nome: "anuncio",           daCampanha: true, semBackup: true },

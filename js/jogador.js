@@ -262,6 +262,9 @@ function desenharTokens() {
         // Cone de visão, se o mestre ligou (depois de entrar na tela,
         // para o cone saber o tamanho do token)
         definirCampoVisao(boneco, posicao.visao);
+
+        // Dentro da névoa: some (aliado ou inimigo)
+        esconderSeNaNevoa(boneco);
     }
 
     if (estado.nomeDaVez) {
@@ -810,8 +813,36 @@ Armazenamento.quandoChegarAoVivo("token", function(dados) {
     if (boneco) {
         boneco.style.left = `${dados.x}px`;
         boneco.style.top = `${dados.y}px`;
+
+        // Entrou ou saiu da névoa enquanto o mestre arrasta
+        esconderSeNaNevoa(boneco);
     }
 });
+
+
+// ----- Névoa -----
+// O mestre revela o mapa aos poucos (nevoa.js desenha). Aqui ela é
+// totalmente fechada, e tokens dentro dela ficam escondidos.
+const camadaNevoa = criarCamadaNevoa();
+
+// O token está na névoa se o CENTRO dele estiver coberto
+function esconderSeNaNevoa(boneco) {
+    const centroX = parseFloat(boneco.style.left) + boneco.offsetWidth / 2;
+    const centroY = parseFloat(boneco.style.top) + boneco.offsetHeight / 2;
+
+    boneco.classList.toggle("na-nevoa", pontoNaNevoa(camadaNevoa, centroX, centroY));
+}
+
+// Redesenha a névoa e, depois, os tokens (que dependem dela)
+function atualizarNevoa() {
+    desenharNevoa(camadaNevoa, imagemMapa, Armazenamento.ler("nevoa"));
+    desenharTokens();
+}
+
+Armazenamento.quandoMudar("nevoa", atualizarNevoa);
+
+// Mapa novo carregou: a névoa ganha o tamanho dele
+imagemMapa.addEventListener("load", atualizarNevoa);
 
 // O mestre está girando um cone de visão: gira só ele
 Armazenamento.quandoChegarAoVivo("visao", function(dados) {
@@ -877,7 +908,7 @@ async function iniciarModoJogador() {
         await Armazenamento.baixarCampanha(idCampanhaAtual, true);
 
         carregarMapa();
-        desenharTokens();
+        atualizarNevoa();   // névoa e tokens
         desenharImagens();
 
         Armazenamento.ligarTempoReal();
@@ -896,7 +927,7 @@ async function iniciarModoJogador() {
 
 
 carregarMapa();
-desenharTokens();
+atualizarNevoa();   // névoa e tokens
 desenharImagens();
 
 if (new URLSearchParams(location.search).has("campanha")) {

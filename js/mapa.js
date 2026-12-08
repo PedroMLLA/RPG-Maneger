@@ -191,11 +191,22 @@ mapa.addEventListener("pointerdown", function(event) {
     // Segundo dedo: para de arrastar e começa o zoom de pinça
     if (dedosNoMapa.size === 2) {
         arrastando = false;
+
+        // Estava pintando a névoa com um dedo: para (agora é zoom)
+        if (tracoAtual) {
+            terminarPincel();
+        }
         return;
     }
 
     if (modoRegua) {
         comecarMedicao(event);
+        return;
+    }
+
+    // Pincel da névoa aberto (nevoa-mestre.js): pinta em vez de arrastar
+    if (pincelLigado() && event.button === 0) {
+        comecarPincel(event);
         return;
     }
 
@@ -227,6 +238,11 @@ document.addEventListener("pointermove", function(event) {
         return;
     }
 
+    if (tracoAtual) {
+        continuarPincel(event);
+        return;
+    }
+
     if (!arrastando) {
         return;
     }
@@ -248,6 +264,10 @@ function soltarPonteiro(event) {
 
     if (medindo) {
         terminarMedicao();
+    }
+
+    if (tracoAtual) {
+        terminarPincel();
     }
 
     arrastando = false;

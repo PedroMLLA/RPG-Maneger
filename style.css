@@ -1037,6 +1037,128 @@ header h1 .marca,
     pointer-events: none;
 }
 
+
+/* ---------- Névoa (nevoa.js e nevoa-mestre.js) ---------- */
+/* Canvas do tamanho do mapa, por cima dele e por baixo dos tokens */
+#camada-nevoa {
+    position: absolute;
+    left: 0;
+    top: 0;
+    pointer-events: none;          /* cliques passam para o mapa */
+
+    /* O mestre vê o mapa por baixo, escurecido, para saber o que revelar */
+    opacity: 0.6;
+}
+
+#camada-nevoa[hidden] {
+    display: none;
+}
+
+/* Os jogadores veem a névoa fechada */
+.visao-jogadores #camada-nevoa {
+    opacity: 1;
+}
+
+/* Token dentro da névoa: some para os jogadores. "visibility" (e não
+   "display: none") mantém o tamanho, que o jogador.js usa para achar o centro. */
+.visao-jogadores .boneco.na-nevoa {
+    visibility: hidden;
+}
+
+/* Painel da névoa: flutua logo acima da barra de ferramentas do mapa */
+#painel-nevoa {
+    position: absolute;
+    left: 50%;
+    bottom: 70px;
+    z-index: 30;
+    translate: -50% 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100% - 24px);
+    padding: 10px;
+
+    background: rgba(var(--painel-rgb), 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra);
+}
+
+#painel-nevoa[hidden] {
+    display: none;
+}
+
+.nevoa-controles {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* Névoa desligada: os controles ficam apagados e sem clique */
+#painel-nevoa.desligada .nevoa-controles {
+    opacity: 0.35;
+    pointer-events: none;
+}
+
+.nevoa-grupo {
+    display: flex;
+    gap: 2px;
+    padding: 2px;
+    background: var(--superficie);
+    border-radius: var(--pilula);
+}
+
+#painel-nevoa button {
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    border-radius: var(--pilula);
+    background: transparent;
+    border-color: transparent;
+    color: var(--texto-suave);
+}
+
+#painel-nevoa button:hover {
+    color: var(--texto);
+    background: var(--superficie-clara);
+}
+
+#painel-nevoa button.ativo {
+    color: #fff;
+    background: var(--destaque);
+}
+
+#painel-nevoa .nevoa-ligar {
+    border: 1px solid var(--borda-forte);
+}
+
+/* Círculo do pincel embaixo do mouse: tracejado claro (revelar) ou
+   escuro (cobrir) */
+#pincel-nevoa {
+    position: fixed;
+    z-index: 40;
+    translate: -50% -50%;
+
+    border: 2px dashed rgba(255, 255, 255, 0.85);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+}
+
+#pincel-nevoa.cobrir {
+    border-color: rgba(120, 120, 130, 0.95);
+    background: rgba(10, 10, 12, 0.35);
+}
+
+#pincel-nevoa[hidden] {
+    display: none;
+}
+
 /* Token sem imagem: um disco com a inicial do nome */
 .boneco {
     position: absolute;
