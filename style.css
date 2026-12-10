@@ -4128,9 +4128,7 @@ button:active:not(:disabled) {
     100% { transform: translate(0, calc(100vh + 40px)); }
 }
 
-/* Gorro de Papai Noel no "RPG" do título.
-   ::before = o gorro (triângulo vermelho com a barra branca embaixo)
-   ::after  = o pompom branco na ponta */
+/* Gorro de Papai Noel no "RPG" do título (fica no ::before). */
 .natal header h1 .marca,
 .natal .titulo-inicio .marca {
     position: relative;
@@ -4144,52 +4142,30 @@ button:active:not(:disabled) {
     margin-inline: auto;           /* continua centralizado */
 }
 
-/* Ali a letra é enorme: gorro menor e mais para a esquerda, para não
-   cobrir o adesivo "Mesa de batalha". O ".inicio" a mais faz esta
-   regra ganhar da regra geral do gorro, que vem depois no arquivo. */
+/* Ali a letra é enorme: gorro menor, para não cobrir o adesivo
+   "Mesa de batalha". O ".inicio" a mais faz esta regra ganhar da geral. */
 .natal .inicio .titulo-inicio .marca::before {
-    top: -0.22em;
-    left: -0.24em;
-    width: 0.62em;
-    height: 0.42em;
+    top: -0.27em;
+    left: -0.22em;
+    width: 0.58em;
+    height: 0.464em;
 }
 
-.natal .inicio .titulo-inicio .marca::after {
-    top: -0.3em;
-    left: 0.24em;
-    width: 0.14em;
-    height: 0.14em;
-}
-
+/* O gorro é um desenho SVG escrito dentro do próprio CSS ("data URI"):
+   pano vermelho com a ponta caída, barra de pelo branca e pompom.
+   No SVG o "#" das cores vira "%23", porque "#" tem outro sentido em URL. */
 .natal header h1 .marca::before,
 .natal .titulo-inicio .marca::before {
     content: "";
     position: absolute;
-    top: -0.38em;
-    left: -0.26em;
-    width: 0.95em;
-    height: 0.62em;
-
-    /* Duas camadas: a barra branca (embaixo) por cima do pano vermelho.
-       O clip-path recorta tudo num triângulo torto. */
-    background:
-        linear-gradient(to top, #f5f1ea 0 26%, transparent 26%),
-        linear-gradient(160deg, #ff3b40, #a3121f);
-    clip-path: polygon(0 100%, 100% 100%, 80% 0);
-    rotate: -18deg;
-}
-
-.natal header h1 .marca::after,
-.natal .titulo-inicio .marca::after {
-    content: "";
-    position: absolute;
-    top: -0.5em;
-    left: 0.42em;
-    width: 0.2em;
-    height: 0.2em;
-
-    background: #f5f1ea;
-    border-radius: 50%;
+    top: -0.42em;
+    left: -0.3em;
+    width: 0.9em;
+    height: 0.72em;                /* mesma proporção do desenho (100 x 80) */
+    background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 80'><defs><linearGradient id='pano' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%23ff4a4f'/><stop offset='1' stop-color='%23a0101c'/></linearGradient><linearGradient id='pelo' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23ffffff'/><stop offset='1' stop-color='%23d9d2c7'/></linearGradient><radialGradient id='pompom' cx='.38' cy='.35' r='.7'><stop offset='0' stop-color='%23ffffff'/><stop offset='1' stop-color='%23d4cdc2'/></radialGradient></defs><path d='M12 62 C14 34 34 10 60 10 C76 10 88 20 90 36 C84 30 76 28 70 32 C74 42 76 52 78 62 Z' fill='url(%23pano)'/><path d='M60 10 C76 10 88 20 90 36 C84 30 76 28 70 32 C66 24 62 16 60 10 Z' fill='%237a0a14' opacity='.45'/><path d='M22 58 C24 40 36 22 52 16' stroke='%23ffffff' stroke-opacity='.25' stroke-width='3' fill='none' stroke-linecap='round'/><rect x='6' y='56' width='78' height='18' rx='9' fill='url(%23pelo)'/><circle cx='90' cy='38' r='9' fill='url(%23pompom)'/></svg>") center / contain no-repeat;
+    rotate: -16deg;
+    filter: drop-shadow(0 0.03em 0.04em rgba(0, 0, 0, 0.5));
+    pointer-events: none;
 }
 
 /* Visão dos jogadores (PC): desce um pouco os painéis e o "Vez de",
