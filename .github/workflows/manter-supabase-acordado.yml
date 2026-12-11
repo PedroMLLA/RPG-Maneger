@@ -1,0 +1,26 @@
+# "Despertador" do Supabase.
+# O GitHub roda isto sozinho uma vez por dia, nos computadores dele (GitHub Actions).
+# Ele chama a função manter_acordado (supabase/05-manter-acordado.sql) para o
+# projeto grátis do Supabase não pausar por falta de uso.
+#
+# A chave abaixo é a publicável, a mesma que já está em js/supabase.js.
+# Ela pode ficar à mostra. Nunca coloque aqui a chave secret/service_role.
+
+name: Manter Supabase acordado
+
+on:
+  schedule:
+    - cron: "0 12 * * *"   # todo dia às 12:00 UTC (9h no horário de Brasília)
+  workflow_dispatch:        # cria um botão "Run workflow" para rodar na mão
+
+jobs:
+  acordar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Chamar o banco
+        run: |
+          curl --fail-with-body -sS -X POST \
+            "https://bvxdpginlbckmwvguqyn.supabase.co/rest/v1/rpc/manter_acordado" \
+            -H "apikey: sb_publishable_655XCbb4frm647m8lRfG4Q_Arp5Mw1K" \
+            -H "Content-Type: application/json" \
+            -d "{}"
