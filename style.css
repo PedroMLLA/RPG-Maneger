@@ -4028,6 +4028,105 @@ button:active:not(:disabled) {
 }
 
 
+/* ---------- Selo de conexão (js/conexao.js) ----------
+   Normal: pílula pequena e discreta no canto de baixo.
+   Sem conexão: aviso vermelho no alto, no meio da tela. */
+#selo-conexao {
+    position: fixed;
+    left: 12px;
+    bottom: 12px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+
+    background: rgba(var(--painel-rgb), 0.85);
+    border: 1px solid var(--borda);
+    border-radius: var(--pilula);
+    color: var(--texto-suave);
+    font: 600 0.72rem var(--fonte-texto);
+    opacity: 0.75;
+    pointer-events: none;        /* nunca atrapalha um clique no mapa */
+    transition: opacity 0.3s;
+}
+
+#selo-conexao[hidden] {
+    display: none;
+}
+
+#selo-conexao .bolinha {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--texto-apagado);
+}
+
+#selo-conexao[data-estado="conectado"] .bolinha,
+#selo-conexao[data-estado="voltou"] .bolinha {
+    background: var(--vida);
+    box-shadow: 0 0 6px var(--vida);
+}
+
+#selo-conexao[data-estado="voltou"] {
+    opacity: 1;
+    color: var(--texto);
+    border-color: var(--vida);
+}
+
+#selo-conexao[data-estado="conectando"] .bolinha {
+    animation: piscar-conexao 1s ease-in-out infinite alternate;
+}
+
+/* Sem conexão: grande, vermelho, no alto */
+#selo-conexao[data-estado="desconectado"] {
+    left: 50%;
+    bottom: auto;
+    top: 12px;
+    translate: -50% 0;
+    width: max-content;            /* não quebra a linha por estar no meio */
+    max-width: calc(100vw - 24px);
+    padding: 8px 16px;
+
+    background: var(--perigo);
+    border-color: var(--perigo-forte);
+    color: var(--texto-sobre-destaque);
+    font-size: 0.9rem;
+    opacity: 1;
+    box-shadow: var(--sombra);
+}
+
+#selo-conexao[data-estado="desconectado"] .bolinha {
+    background: #fff;
+    animation: piscar-conexao 0.8s ease-in-out infinite alternate;
+}
+
+/* Celular: com tudo certo, só a bolinha (sem texto), para não
+   encostar na barra de ferramentas do mapa */
+@media (max-width: 760px) {
+    #selo-conexao {
+        left: 6px;
+        bottom: 6px;
+        padding: 4px;
+    }
+
+    #selo-conexao[data-estado="conectado"] .texto,
+    #selo-conexao[data-estado="conectando"] .texto {
+        display: none;
+    }
+}
+
+@keyframes piscar-conexao {
+    from { opacity: 1; }
+    to   { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #selo-conexao .bolinha {
+        animation: none !important;
+    }
+}
+
 /* ---------- Natal (js/natal.js) ----------
    Só vale com a classe "natal" no <html>, que o natal.js coloca.
    Tirando o script das páginas, tudo isto some sozinho. */

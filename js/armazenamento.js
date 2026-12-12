@@ -138,6 +138,11 @@ async function gravarNoBanco(tipo, idCampanha) {
 // só marcam "manda de novo", e no fim sai a versão MAIS NOVA.
 const filaDeEnvio = {};
 
+// Tipos que não conseguiram chegar ao banco (ex.: o mestre mexeu sem
+// internet). A cópia local deles é a mais nova: não pode ser trocada
+// pela do banco quando a conexão voltar.
+const tiposComFalha = new Set();
+
 async function enviarParaOBanco(tipo) {
     if (!temBanco()) {
         return;
@@ -158,8 +163,12 @@ async function enviarParaOBanco(tipo) {
             await gravarNoBanco(tipo, idCampanhaAtual);
         } while (fila.deNovo);
 
+        tiposComFalha.delete(tipo);
+
     } catch (erro) {
-        // Fica na cópia local; a próxima gravação tenta de novo
+        // Fica na cópia local; a próxima gravação tenta de novo, e
+        // quando a internet voltar o colocarEmDia() também reenvia
+        tiposComFalha.add(tipo);
         console.error(`Não foi possível enviar "${tipo}" ao banco:`, erro);
 
     } finally {
@@ -267,6 +276,122 @@ if (canalLocal) {
 }
 
 
+// ----- Estado da conexão (V4) -----
+// "conectando", "conectado" ou "desconectado". O selo da tela
+// (js/conexao.js) pede para ser avisado com quandoMudarConexao.
+let estadoConexao = "conectando";
+let conexaoCaiu = false;          // caiu depois de ter conectado?
+const ouvintesConexao = [];
+
+function mudarConexao(novo) {
+    if (novo === estadoConexao) {
+        return;
+    }
+
+    estadoConexao = novo;
+
+    for (const funcao of ouvintesConexao) {
+        funcao(novo);
+    }
+}
+
+// Olha a internet do aparelho e o canal do Supabase e decide o estado.
+// Roda quando o canal avisa algo, quando a internet cai/volta e, por
+// garantia, a cada poucos segundos.
+function verificarConexao() {
+    if (!canalTempoReal) {
+        return;
+    }
+
+    // "joined" = o canal está ligado no Supabase
+    if (canalTempoReal.state) {
+        canalConectado = canalTempoReal.state === "joined";
+    }
+
+    if (navigator.onLine && canalConectado) {
+        const voltou = conexaoCaiu;
+        conexaoCaiu = false;
+        mudarConexao("conectado");
+
+        if (voltou) {
+            colocarEmDia();
+        }
+
+    } else if (estadoConexao === "conectado" || !navigator.onLine) {
+        conexaoCaiu = true;
+        mudarConexao("desconectado");
+    }
+}
+
+// Duas listas são iguais mesmo com as chaves em outra ordem?
+// (o banco guarda o JSON com as chaves reorganizadas)
+function comChavesEmOrdem(valor) {
+    if (Array.isArray(valor)) {
+        return valor.map(comChavesEmOrdem);
+    }
+
+    if (valor && typeof valor === "object") {
+        const ordenado = {};
+
+        for (const chave of Object.keys(valor).sort()) {
+            ordenado[chave] = comChavesEmOrdem(valor[chave]);
+        }
+
+        return ordenado;
+    }
+
+    return valor;
+}
+
+function mesmoValor(a, b) {
+    return JSON.stringify(comChavesEmOrdem(a)) === JSON.stringify(comChavesEmOrdem(b));
+}
+
+// A conexão voltou: enquanto estávamos fora, o tempo real não avisou
+// nada. Então reenviamos o que falhou e buscamos o resto no banco.
+async function colocarEmDia() {
+    // Foto da lista ANTES de reenviar (o reenvio tira os tipos dela)
+    const pendentes = new Set(tiposComFalha);
+
+    for (const tipo of pendentes) {
+        enviarParaOBanco(tipo);
+    }
+
+    const { data, error } = await clienteSupabase
+        .from("dados_campanha")
+        .select("tipo, valor")
+        .eq("campanha_id", idCampanhaAtual);
+
+    if (error) {
+        console.error("Não foi possível colocar os dados em dia:", error);
+        return;
+    }
+
+    for (const linha of data) {
+        const info = TIPOS_DE_DADO[linha.tipo];
+
+        if (!info || !info.daCampanha || pendentes.has(linha.tipo)) {
+            continue;
+        }
+
+        const local = converterDoStorage(linha.tipo, localStorage.getItem(nomeNoStorage(linha.tipo)), null);
+
+        if (mesmoValor(local, linha.valor)) {
+            continue;
+        }
+
+        try {
+            const texto = info.texto ? linha.valor : JSON.stringify(linha.valor);
+            localStorage.setItem(nomeNoStorage(linha.tipo), texto);
+        } catch (erro) {
+            console.error(erro);
+        }
+
+        avisarOuvintes(linha.tipo, linha.valor);
+    }
+}
+
+
 const Armazenamento = {
 
     // Manda uma mensagem ao vivo (ex.: "token", { id, x, y }).
@@ -325,8 +450,33 @@ const Armazenamento = {
 
                 if (estado === "CHANNEL_ERROR" || estado === "TIMED_OUT") {
                     console.error("Tempo real: não foi possível conectar.", estado);
+                    conexaoCaiu = true;
+                    mudarConexao("desconectado");
                 }
+
+                verificarConexao();
             });
+
+        // A internet do aparelho caiu ou voltou
+        window.addEventListener("offline", verificarConexao);
+        window.addEventListener("online", verificarConexao);
+        setInterval(verificarConexao, 3000);
+        verificarConexao();
+
+        // Quem já pediu para ser avisado recebe o estado inicial
+        for (const funcao of ouvintesConexao) {
+            funcao(estadoConexao);
+        }
+    },
+
+    // Chama "funcao(estado)" agora e sempre que a conexão mudar.
+    // Só funciona nas páginas que ligaram o tempo real.
+    quandoMudarConexao(funcao) {
+        ouvintesConexao.push(funcao);
+
+        if (canalTempoReal) {
+            funcao(estadoConexao);
+        }
     },
 
     // Lê um dado. Se ele não existir, devolve o "padrao".
