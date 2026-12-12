@@ -1,0 +1,16 @@
+{
+    "name": "RPG Manager",
+    "short_name": "RPG Manager",
+    "description": "Mapas, tokens, iniciativa e o controle do mestre. Tudo na mesma mesa.",
+    "lang": "pt-BR",
+    "start_url": "./index.html",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#0b0b0b",
+    "theme_color": "#0b0b0b",
+    "icons": [
+        { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+        { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+        { "src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    ]
+}

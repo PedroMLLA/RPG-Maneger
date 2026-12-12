@@ -12,7 +12,7 @@ Cada etapa é feita em passos pequenos, testada, com commit e só depois enviada
 - [x] **Supabase sempre acordado:** um "despertador" no GitHub Actions acessa o banco
       uma vez por dia, para o projeto grátis não pausar depois de 7 dias parado.
 - [x] **Aviso de conexão:** um selo 🟢 Conectado / 🔴 Sem conexão na tela do mestre e dos jogadores.
-- [ ] **App instalável (PWA):** manifest + service worker. Aparece "Instalar app" no celular e
+- [x] **App instalável (PWA):** manifest + service worker. Aparece "Instalar app" no celular e
       no PC, com ícone próprio e tela cheia. Continua sendo o mesmo site.
 
 ## Etapa 2 — Contas de jogador

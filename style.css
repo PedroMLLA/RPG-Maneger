@@ -4028,6 +4028,41 @@ button:active:not(:disabled) {
 }
 
 
+/* ---------- Instalar app (js/app.js) ---------- */
+#botao-instalar {
+    position: relative;          /* fica por cima do fundo da página inicial */
+    margin-top: 18px;
+    padding: 8px 18px;
+
+    background: transparent;
+    border: 1px dashed var(--borda-forte);
+    border-radius: var(--pilula);
+    color: var(--texto-suave);
+    font: 600 0.9rem var(--fonte-texto);
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+#botao-instalar:hover,
+#botao-instalar:focus-visible {
+    color: var(--texto);
+    border-color: var(--destaque);
+}
+
+#botao-instalar[hidden],
+#dica-instalar[hidden] {
+    display: none;
+}
+
+#dica-instalar {
+    position: relative;
+    max-width: 320px;
+    margin: 10px auto 0;
+    color: var(--texto-suave);
+    font-size: 0.85rem;
+    text-align: center;
+}
+
 /* ---------- Selo de conexão (js/conexao.js) ----------
    Normal: pílula pequena e discreta no canto de baixo.
    Sem conexão: aviso vermelho no alto, no meio da tela. */
