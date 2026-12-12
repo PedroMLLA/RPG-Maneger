@@ -17,15 +17,22 @@ Cada etapa é feita em passos pequenos, testada, com commit e só depois enviada
 
 ## Etapa 2 — Contas de jogador
 
-- [ ] O jogador cria uma conta (e-mail e senha), igual ao mestre.
-- [ ] O jogador pede para entrar na campanha usando o código, e o mestre **aprova** e diz qual
-      personagem é dele.
-- [ ] Tela **"Minhas campanhas"** para o jogador entrar direto, sem precisar de código.
-- [ ] O personagem do jogador fica salvo na conta, valendo em qualquer aparelho
-      (substitui o "Quem é você?" que hoje fica só no aparelho).
-- [ ] Banco: tabela de **membros da campanha** + regras de segurança (RLS). O jogador lê a
-      campanha e só escreve no que é dele.
-- [ ] A entrada antiga só com o código continua funcionando para quem só quer assistir.
+Passos:
+
+- [x] **2.1 Banco** (`supabase/06-contas-jogador.sql`): a tabela `jogadores` ganha
+      situação (pendente/aprovado) e personagem. Funções novas: minhas_campanhas,
+      membros_da_campanha, aprovar_jogador. Quem entra sem conta continua entrando direto.
+      Quem tem conta vira pedido.
+- [ ] **2.2 Conta e "Minhas campanhas" do jogador:** criar conta com nome, e-mail e senha.
+      Na tela "Minhas campanhas", o jogador vê as campanhas dele (aprovadas e aguardando) e
+      entra com um toque. "Entrar com código" faz o pedido.
+- [ ] **2.3 Pedidos no lado do mestre:** no Painel do Mestre, uma lista de jogadores e
+      pedidos (chegam ao vivo), com os botões Aprovar (escolhendo o personagem), Trocar
+      personagem, Recusar e Tirar da campanha.
+- [ ] **2.4 Personagem vindo da conta:** o jogador aprovado já abre a mesa como o
+      personagem dele, em qualquer aparelho. O "Quem é você?" fica só para quem entra sem conta.
+
+A entrada antiga, só com o código ("só assistir"), continua funcionando.
 
 ## Etapa 3 — Poder para o jogador
 

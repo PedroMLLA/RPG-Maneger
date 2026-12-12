@@ -71,6 +71,19 @@ formularioCodigo.addEventListener("submit", async function(event) {
 
         Armazenamento.salvar("ultimoCodigo", codigo);
 
+        // V4: quem tem conta vira um pedido. Enquanto o mestre não
+        // aprovar, a mesa ainda não abre.
+        const minhas = await clienteSupabase.rpc("minhas_campanhas");
+        const pedido = (minhas.data || []).find(function(c) { return c.id === idCampanha; });
+
+        if (pedido && pedido.status === "pendente") {
+            mensagemCodigo.textContent = `Pedido enviado para "${pedido.nome}". Assim que o mestre aprovar, a mesa abre para você.`;
+            mensagemCodigo.dataset.tipo = "aviso";
+            mensagemCodigo.hidden = false;
+            botaoEntrarMesa.disabled = false;
+            return;
+        }
+
         // 3) Abre a mesa dessa campanha
         window.location.href = `jogador.html?campanha=${encodeURIComponent(idCampanha)}`;
 
