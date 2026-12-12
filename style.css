@@ -4028,6 +4028,117 @@ button:active:not(:disabled) {
 }
 
 
+/* ---------- Conta de jogador (V4) ---------- */
+/* Campo "Seu nome" no login de jogador */
+#grupo-nome {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#grupo-nome[hidden],
+.caixa-minhas[hidden] {
+    display: none;
+}
+
+/* "Minhas campanhas": caixa um pouco mais larga que a do login */
+.caixa-minhas {
+    width: min(460px, calc(100vw - 32px));
+}
+
+#lista-minhas {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0 0 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.linha-campanha {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--raio);
+    color: var(--texto);
+    text-decoration: none;
+    transition: border-color 0.2s, transform 0.2s;
+}
+
+a.linha-campanha:hover,
+a.linha-campanha:focus-visible {
+    border-color: var(--destaque);
+    transform: translateX(3px);
+}
+
+.linha-campanha[data-status="pendente"] {
+    opacity: 0.7;
+}
+
+.capa-campanha {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--superficie-clara);
+    font-size: 20px;
+}
+
+.capa-campanha img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.nome-campanha {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.situacao-campanha {
+    flex: none;
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
+a.linha-campanha .situacao-campanha {
+    color: var(--destaque-forte);
+    font-weight: 700;
+}
+
+.formulario-pedido {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--borda);
+}
+
+/* Na tela "Entrar na mesa": o caminho de quem tem conta */
+.ou-com-conta {
+    margin: 10px 0 0;
+    text-align: center;
+    font-size: 14px;
+    color: var(--texto-suave);
+}
+
+.ou-com-conta a {
+    color: var(--destaque-forte);
+    font-weight: 700;
+}
+
 /* ---------- Instalar app (js/app.js) ---------- */
 #botao-instalar {
     position: relative;          /* fica por cima do fundo da página inicial */

@@ -1,24 +1,40 @@
-// Login do mestre: entrar ou criar conta com e-mail e senha (Supabase Auth).
-// Depois de entrar, vai para a roda de campanhas.
+// Login com e-mail e senha (Supabase Auth): entrar ou criar conta.
+//   login.html              → mestre, depois vai para a roda de campanhas
+//   login.html?para=jogador → jogador (V4), depois vai para "Minhas campanhas"
+// É a mesma conta nos dois casos: quem é mestre de uma campanha pode ser
+// jogador de outra.
 
 const formularioLogin = document.getElementById("formulario-login");
 const tituloLogin = document.getElementById("titulo-login");
 const campoEmail = document.getElementById("email-login");
 const campoSenha = document.getElementById("senha-login");
+const campoNome = document.getElementById("nome-login");
+const grupoNome = document.getElementById("grupo-nome");
 const mensagemLogin = document.getElementById("mensagem-login");
 const botaoEntrar = document.getElementById("botao-entrar");
 const textoTrocarModo = document.getElementById("texto-trocar-modo");
 const botaoTrocarModo = document.getElementById("botao-trocar-modo");
 
-const PAGINA_DEPOIS_DO_LOGIN = "campanhas.html";
+// URLSearchParams lê o que vem depois do "?" no endereço
+const ehJogador = new URLSearchParams(window.location.search).get("para") === "jogador";
+
+const PAGINA_DEPOIS_DO_LOGIN = ehJogador ? "minhas-campanhas.html" : "campanhas.html";
+
+if (ehJogador) {
+    document.getElementById("selo-login").textContent = "Conta de jogador";
+    document.title = "Conta de jogador - RPG Manager";
+}
 
 // "entrar" ou "criar"
 let modo = "entrar";
 
 
-// Já está logado? Nem mostra o formulário.
+// Já está logado (com conta de verdade)? Nem mostra o formulário.
+// A "conta anônima" de quem entrou só com o código não conta.
 clienteSupabase.auth.getSession().then(function(resposta) {
-    if (resposta.data.session) {
+    const sessao = resposta.data.session;
+
+    if (sessao && !sessao.user.is_anonymous) {
         window.location.href = PAGINA_DEPOIS_DO_LOGIN;
     }
 });
@@ -65,6 +81,10 @@ botaoTrocarModo.addEventListener("click", function() {
     botaoTrocarModo.textContent = criando ? "Entrar" : "Criar conta";
     campoSenha.autocomplete = criando ? "new-password" : "current-password";
 
+    // Jogador criando conta: pede o nome (é o que o mestre vai ver)
+    grupoNome.hidden = !(criando && ehJogador);
+    campoNome.required = criando && ehJogador;
+
     mensagemLogin.hidden = true;
 });
 
@@ -98,7 +118,13 @@ formularioLogin.addEventListener("submit", async function(event) {
         } else {
             const { data, error } = await clienteSupabase.auth.signUp({
                 email: email,
-                password: senha
+                password: senha,
+                options: {
+                    // Fica guardado na conta (o mestre vê este nome, nunca o e-mail)
+                    data: ehJogador ? { nome: campoNome.value.trim() } : {},
+                    // Para onde o link de confirmação do e-mail leva
+                    emailRedirectTo: new URL(PAGINA_DEPOIS_DO_LOGIN, window.location.href).href
+                }
             });
 
             if (error) {

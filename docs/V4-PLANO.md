@@ -23,7 +23,7 @@ Passos:
       situação (pendente/aprovado) e personagem. Funções novas: minhas_campanhas,
       membros_da_campanha, aprovar_jogador. Quem entra sem conta continua entrando direto.
       Quem tem conta vira pedido.
-- [ ] **2.2 Conta e "Minhas campanhas" do jogador:** criar conta com nome, e-mail e senha.
+- [x] **2.2 Conta e "Minhas campanhas" do jogador:** criar conta com nome, e-mail e senha.
       Na tela "Minhas campanhas", o jogador vê as campanhas dele (aprovadas e aguardando) e
       entra com um toque. "Entrar com código" faz o pedido.
 - [ ] **2.3 Pedidos no lado do mestre:** no Painel do Mestre, uma lista de jogadores e
