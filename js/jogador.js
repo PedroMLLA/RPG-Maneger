@@ -373,6 +373,11 @@ function guardarEscolha(id) {
 }
 
 function abrirEscolherPersonagem() {
+    // Conta de jogador com personagem escolhido pelo mestre: não troca aqui
+    if (personagemDaConta) {
+        return;
+    }
+
     const personagens = Armazenamento.ler("personagens", {});
 
     // Só aliados: os fixos da campanha primeiro, depois os outros
@@ -868,6 +873,76 @@ Armazenamento.quandoMudar("anuncio", function(anuncio) {
 });
 
 
+// ----- Jogador com conta (V4) -----
+// Quem entrou com conta de jogador já tem o personagem escolhido pelo
+// mestre (no Painel do Mestre). Aí não aparece "Quem é você?".
+// Quem entrou só com o código continua escolhendo, como na V3.
+let personagemDaConta = null;
+
+// Tinha uma linha nesta campanha ao abrir? (O mestre não tem: ele é o
+// dono. Então só quem tinha linha é mandado embora se ela sumir.)
+let eraMembro = false;
+
+// A linha desta campanha em "minhas campanhas" (ou null, se não tiver:
+// é o caso do próprio mestre, ou de quem entrou só com o código)
+async function minhaLinhaNaCampanha() {
+    const { data, error } = await clienteSupabase.rpc("minhas_campanhas");
+
+    // Sem o SQL 06 no banco: segue como na V3
+    if (error) {
+        return null;
+    }
+
+    return (data || []).find(function(linha) {
+        return linha.id === idCampanhaAtual;
+    }) || null;
+}
+
+// Confere a conta e aplica o personagem. Devolve false se o jogador
+// não pode ficar nesta tela (pedido ainda pendente ou foi tirado).
+async function aplicarPersonagemDaConta(primeiraVez) {
+    const linha = await minhaLinhaNaCampanha();
+
+    // Era da campanha e não é mais (o mestre tirou), ou ainda espera
+    // a aprovação: volta para "Minhas campanhas"
+    if ((!linha && eraMembro) || (linha && linha.status !== "aprovado")) {
+        window.location.replace("minhas-campanhas.html");
+        return false;
+    }
+
+    if (primeiraVez) {
+        eraMembro = Boolean(linha);
+    }
+
+    personagemDaConta = linha ? linha.personagem : null;
+
+    if (personagemDaConta && personagemDaConta !== meuPersonagem) {
+        guardarEscolha(personagemDaConta);
+        desenharTokens();
+    }
+
+    botaoMeuPersonagem.title = personagemDaConta
+        ? "Seu personagem foi escolhido pelo mestre"
+        : "";
+
+    return true;
+}
+
+// O mestre trocou meu personagem ou me tirou: atualiza na hora
+function acompanharMinhaConta() {
+    clienteSupabase
+        .channel("minha-conta-" + idCampanhaAtual)
+        .on("postgres_changes", { event: "*", schema: "public", table: "jogadores" }, function() {
+            aplicarPersonagemDaConta(false);
+        })
+        .subscribe();
+
+    document.addEventListener("visibilitychange", function() {
+        if (!document.hidden) aplicarPersonagemDaConta(false);
+    });
+}
+
+
 // ----- Jogador que entrou pelo código (V3) -----
 // Endereço "jogador.html?campanha=ID": este aparelho pode ser o celular
 // de um jogador, sem nada salvo. Os dados vêm do banco, e o tempo real
@@ -879,6 +954,18 @@ async function iniciarModoJogador() {
     if (!data.session) {
         window.location.replace("entrar.html");
         return;
+    }
+
+    // Conta de jogador: confere o pedido e pega o personagem da conta
+    // (antes de baixar a campanha: pedido pendente não pode ler os dados)
+    if (!data.session.user.is_anonymous) {
+        const podeFicar = await aplicarPersonagemDaConta(true);
+
+        if (!podeFicar) {
+            return;
+        }
+
+        acompanharMinhaConta();
     }
 
     try {
@@ -914,7 +1001,7 @@ async function iniciarModoJogador() {
         Armazenamento.ligarTempoReal();
 
         // Primeira vez nesta campanha: pergunta quem ele é
-        if (lerEscolha() === null) {
+        if (lerEscolha() === null && !personagemDaConta) {
             abrirEscolherPersonagem();
         }
 

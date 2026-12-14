@@ -29,7 +29,7 @@ Passos:
 - [x] **2.3 Pedidos no lado do mestre:** no Painel do Mestre, uma lista de jogadores e
       pedidos (chegam ao vivo), com os botões Aprovar (escolhendo o personagem), Trocar
       personagem, Recusar e Tirar da campanha.
-- [ ] **2.4 Personagem vindo da conta:** o jogador aprovado já abre a mesa como o
+- [x] **2.4 Personagem vindo da conta:** o jogador aprovado já abre a mesa como o
       personagem dele, em qualquer aparelho. O "Quem é você?" fica só para quem entra sem conta.
 
 A entrada antiga, só com o código ("só assistir"), continua funcionando.
