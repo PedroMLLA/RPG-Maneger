@@ -26,7 +26,7 @@ Passos:
 - [x] **2.2 Conta e "Minhas campanhas" do jogador:** criar conta com nome, e-mail e senha.
       Na tela "Minhas campanhas", o jogador vê as campanhas dele (aprovadas e aguardando) e
       entra com um toque. "Entrar com código" faz o pedido.
-- [ ] **2.3 Pedidos no lado do mestre:** no Painel do Mestre, uma lista de jogadores e
+- [x] **2.3 Pedidos no lado do mestre:** no Painel do Mestre, uma lista de jogadores e
       pedidos (chegam ao vivo), com os botões Aprovar (escolhendo o personagem), Trocar
       personagem, Recusar e Tirar da campanha.
 - [ ] **2.4 Personagem vindo da conta:** o jogador aprovado já abre a mesa como o

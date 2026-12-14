@@ -3132,6 +3132,90 @@ body > #painel-mestre > h3 {
     color: var(--destaque-forte);
 }
 
+/* ----- Jogadores com conta e pedidos (V4) ----- */
+#contador-pedidos {
+    margin-left: 6px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--destaque);
+    color: #fff;
+    letter-spacing: 0.04em;
+}
+
+#lista-jogadores-mestre {
+    margin-bottom: 26px;
+}
+
+.linha-jogador {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    margin-top: 10px;
+    padding: 12px 14px;
+
+    background: var(--fundo-elevado);
+    border: 1px solid var(--borda);
+    border-left: 3px solid var(--sucesso, #3fae6a);
+    border-radius: var(--raio);
+}
+
+.linha-jogador[data-status="pendente"] {
+    border-left-color: var(--destaque);
+    animation: aparecer 0.3s ease;
+}
+
+.topo-jogador {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    width: 100%;
+}
+
+.nome-jogador {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    color: var(--texto);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.situacao-jogador {
+    font-size: 12px;
+    color: var(--texto-suave);
+}
+
+.linha-jogador[data-status="pendente"] .situacao-jogador {
+    color: var(--destaque-forte);
+}
+
+.escolha-personagem {
+    flex: 1 1 180px;
+    padding: 7px;
+}
+
+.botoes-jogador {
+    display: flex;
+    gap: 6px;
+}
+
+.botao-aprovar {
+    border-color: var(--destaque);
+    color: var(--destaque-forte);
+}
+
+.botao-recusar {
+    color: var(--texto-suave);
+}
+
+.vazio-jogadores {
+    font-size: 13px;
+    color: var(--texto-suave);
+}
+
 
 /* =========================================================
    15. Animações e efeitos visuais
