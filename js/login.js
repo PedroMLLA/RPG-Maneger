@@ -23,6 +23,7 @@ const PAGINA_DEPOIS_DO_LOGIN = ehJogador ? "minhas-campanhas.html" : "campanhas.
 if (ehJogador) {
     document.getElementById("selo-login").textContent = "Conta de jogador";
     document.title = "Conta de jogador - RPG Manager";
+    document.getElementById("sem-conta").hidden = false;
 }
 
 // "entrar" ou "criar"
