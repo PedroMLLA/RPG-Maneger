@@ -63,6 +63,10 @@ function traduzirErro(erro) {
     if (texto.includes("Password should be")) {
         return "A senha precisa ter pelo menos 6 caracteres.";
     }
+    // O e-mail grátis do Supabase manda poucos e-mails por hora
+    if (texto.includes("rate limit")) {
+        return "Muita gente criou conta agora há pouco. Espere alguns minutos e tente de novo.";
+    }
     if (texto.includes("Failed to fetch")) {
         return "Sem conexão com o servidor. Confira a internet.";
     }
