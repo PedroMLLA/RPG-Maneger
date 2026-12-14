@@ -32,6 +32,15 @@ function lerEscolha() {
 
 let meuPersonagem = modoJogador ? lerEscolha() : null;
 
+// V4 (veja "Meu personagem travado", mais abaixo):
+// personagemDaConta = o personagem gravado no banco (null = nenhum)
+let personagemDaConta = null;
+// Tinha uma linha nesta campanha ao abrir? (O mestre não tem: ele é o
+// dono. Então só quem tinha linha é mandado embora se ela sumir.)
+let eraMembro = false;
+// Entrou sem conta (só com o código)?
+let entrouSemConta = true;
+
 // A ficha do meu personagem cobre o mapa, então só abre no botão "📜 Ficha"
 let minhaFichaAberta = false;
 
@@ -63,6 +72,9 @@ function carregarMapa() {
 
 // Encaixa o mapa inteiro na tela (TV, projetor...), centralizado.
 // Os tokens estão DENTRO do conteudo-mapa, então escalam junto.
+// Quanto o mapa está ampliado agora (para o arraste do meu token)
+let escalaMapa = 1;
+
 function ajustarNaTela() {
     const largura = imagemMapa.naturalWidth;
     const altura = imagemMapa.naturalHeight;
@@ -79,6 +91,7 @@ function ajustarNaTela() {
 
     // O zoom que o jogador deu com os dedos multiplica o "cabe na tela"
     const escala = escalaQueCabe * zoom.fator;
+    escalaMapa = escala;
 
     // Não deixa arrastar o mapa para fora da tela: no máximo até a borda
     const limiteX = Math.max(0, (largura * escala - window.innerWidth) / 2);
@@ -214,7 +227,8 @@ function desenharTokens() {
             continue;
         }
 
-        const posicao = estado.tokens[id];
+        // Meu token sendo arrastado (ou recém-solto) fica onde eu deixei
+        const posicao = posicaoParaDesenhar(id, estado.tokens[id]);
         const tipo = personagem.tipo || "player";
 
         const boneco = document.createElement("div");
@@ -255,6 +269,11 @@ function desenharTokens() {
         // Meu personagem ganha a etiqueta "Você" (veja o CSS)
         if (ehMeu(id)) {
             boneco.classList.add("meu-token");
+        }
+
+        // Meu personagem (travado no banco): posso arrastar
+        if (podeMoverMeuToken(id)) {
+            prenderArraste(boneco, id);
         }
 
         camadaTokens.appendChild(boneco);
@@ -352,6 +371,10 @@ function atualizarBotoesMeuPersonagem(personagens) {
     const meu = meuPersonagem && personagens[meuPersonagem];
 
     botaoMeuPersonagem.textContent = meu ? `👤 ${meu.nome}` : "👤 Quem sou eu";
+
+    // Travado no banco: o botão não abre a escolha (abrirEscolherPersonagem)
+    botaoMeuPersonagem.classList.toggle("travado", Boolean(personagemDaConta));
+    botaoMeuPersonagem.title = personagemDaConta ? "Só o mestre pode trocar o seu personagem" : "";
     botaoMinhaFicha.hidden = !meu;
     botaoMinhaFicha.classList.toggle("ativo", Boolean(meu) && minhaFichaAberta);
 }
@@ -431,9 +454,16 @@ function abrirEscolherPersonagem() {
     janelaMeuPersonagem.style.display = "flex";
 }
 
-function escolher(id) {
-    guardarEscolha(id);
+async function escolher(id) {
     janelaMeuPersonagem.style.display = "none";
+
+    // Escolheu um personagem (não "Só assistir"): trava no banco.
+    // Se outra tela já tinha travado outro, vale o que está no banco.
+    if (id) {
+        id = (await travarEscolhaNoBanco(id)) || id;
+    }
+
+    guardarEscolha(id);
     desenharTokens();
 }
 
@@ -813,6 +843,12 @@ Armazenamento.quandoMudar("imagens", desenharImagens);
 // O mestre está arrastando um token: move só ele, sem redesenhar tudo.
 // (CSS.escape protege o seletor caso o id tenha algum caractere estranho.)
 Armazenamento.quandoChegarAoVivo("token", function(dados) {
+    // É o meu token e eu estou mexendo nele: a minha mão manda
+    if ((arrasteMeu && arrasteMeu.id === dados.id) ||
+        (posicaoEnviando && posicaoEnviando.id === dados.id)) {
+        return;
+    }
+
     const boneco = camadaTokens.querySelector(`[data-id="${CSS.escape(dados.id)}"]`);
 
     if (boneco) {
@@ -873,18 +909,13 @@ Armazenamento.quandoMudar("anuncio", function(anuncio) {
 });
 
 
-// ----- Jogador com conta (V4) -----
-// Quem entrou com conta de jogador já tem o personagem escolhido pelo
-// mestre (no Painel do Mestre). Aí não aparece "Quem é você?".
-// Quem entrou só com o código continua escolhendo, como na V3.
-let personagemDaConta = null;
-
-// Tinha uma linha nesta campanha ao abrir? (O mestre não tem: ele é o
-// dono. Então só quem tinha linha é mandado embora se ela sumir.)
-let eraMembro = false;
+// ----- Meu personagem travado (V4) -----
+// O jogador escolhe o personagem UMA vez; a escolha fica no banco e só
+// o mestre troca (no Painel do Mestre). Vale para quem tem conta e para
+// quem entrou só com o código. Quem só assiste pode escolher depois.
 
 // A linha desta campanha em "minhas campanhas" (ou null, se não tiver:
-// é o caso do próprio mestre, ou de quem entrou só com o código)
+// é o caso do próprio mestre)
 async function minhaLinhaNaCampanha() {
     const { data, error } = await clienteSupabase.rpc("minhas_campanhas");
 
@@ -898,15 +929,15 @@ async function minhaLinhaNaCampanha() {
     }) || null;
 }
 
-// Confere a conta e aplica o personagem. Devolve false se o jogador
-// não pode ficar nesta tela (pedido ainda pendente ou foi tirado).
+// Confere a linha no banco e aplica o personagem. Devolve false se o
+// jogador não pode ficar nesta tela (pedido pendente ou foi tirado).
 async function aplicarPersonagemDaConta(primeiraVez) {
     const linha = await minhaLinhaNaCampanha();
 
     // Era da campanha e não é mais (o mestre tirou), ou ainda espera
-    // a aprovação: volta para "Minhas campanhas"
+    // a aprovação: volta para a tela de entrar
     if ((!linha && eraMembro) || (linha && linha.status !== "aprovado")) {
-        window.location.replace("minhas-campanhas.html");
+        window.location.replace(entrouSemConta ? "entrar.html" : "minhas-campanhas.html");
         return false;
     }
 
@@ -914,6 +945,7 @@ async function aplicarPersonagemDaConta(primeiraVez) {
         eraMembro = Boolean(linha);
     }
 
+    const antes = personagemDaConta;
     personagemDaConta = linha ? linha.personagem : null;
 
     if (personagemDaConta && personagemDaConta !== meuPersonagem) {
@@ -921,12 +953,179 @@ async function aplicarPersonagemDaConta(primeiraVez) {
         desenharTokens();
     }
 
-    botaoMeuPersonagem.title = personagemDaConta
-        ? "Seu personagem foi escolhido pelo mestre"
-        : "";
+    // O mestre liberou a escolha de novo ("ele escolhe na hora")
+    if (!primeiraVez && antes && !personagemDaConta) {
+        guardarEscolha(null);
+        desenharTokens();
+        abrirEscolherPersonagem();
+    }
+
+    atualizarBotoesMeuPersonagem(Armazenamento.ler("personagens", {}));
 
     return true;
 }
+
+// Grava a escolha no banco (só vale a primeira). Devolve o personagem
+// que ficou valendo, ou null se não deu (ex.: SQL 07 ainda não rodado:
+// aí a escolha fica só neste aparelho, como antes).
+async function travarEscolhaNoBanco(id) {
+    if (!eraMembro) {
+        return null;
+    }
+
+    const { data, error } = await clienteSupabase.rpc("escolher_meu_personagem", {
+        p_campanha: idCampanhaAtual,
+        p_personagem: id
+    });
+
+    if (error) {
+        console.warn("escolher_meu_personagem:", error.message);
+        return null;
+    }
+
+    personagemDaConta = data || null;
+    return personagemDaConta;
+}
+
+
+// ----- Arrastar o MEU token (V4) -----
+// Só o meu personagem, e só depois de travado no banco (é o banco que
+// confere de quem é o token). Enquanto arrasto, todo mundo vê ao vivo;
+// ao soltar, a posição é gravada.
+
+// Arraste acontecendo agora: { id, x, y, mouseX, mouseY, dedo, ultimoAviso }
+let arrasteMeu = null;
+
+// Soltei e a posição ainda está indo para o banco: { id, x, y }
+let posicaoEnviando = null;
+
+function podeMoverMeuToken(id) {
+    return Boolean(personagemDaConta) && id === personagemDaConta;
+}
+
+// Onde desenhar o token: se é o meu e eu estou mexendo nele, vale a
+// posição da minha mão, não a que veio do banco (que ainda é a antiga)
+function posicaoParaDesenhar(id, salva) {
+    if (arrasteMeu && arrasteMeu.id === id) {
+        return { ...salva, x: arrasteMeu.x, y: arrasteMeu.y };
+    }
+
+    if (posicaoEnviando && posicaoEnviando.id === id) {
+        const chegou = Math.abs(salva.x - posicaoEnviando.x) < 0.5 &&
+                       Math.abs(salva.y - posicaoEnviando.y) < 0.5;
+
+        if (!chegou) {
+            return { ...salva, x: posicaoEnviando.x, y: posicaoEnviando.y };
+        }
+
+        posicaoEnviando = null;   // o banco já tem a posição nova
+    }
+
+    return salva;
+}
+
+function prenderArraste(boneco, id) {
+    boneco.classList.add("token-arrastavel");
+
+    // Redesenhou no meio do arraste (chegou outra mudança): continua
+    if (arrasteMeu && arrasteMeu.id === id) {
+        boneco.classList.add("arrastando");
+    }
+
+    boneco.addEventListener("pointerdown", function(evento) {
+        // Só o botão esquerdo (ou o dedo)
+        if (evento.button !== 0) {
+            return;
+        }
+
+        // Não deixa o mapa começar a ser arrastado junto
+        evento.stopPropagation();
+        evento.preventDefault();
+
+        arrasteMeu = {
+            id,
+            x: parseFloat(boneco.style.left),
+            y: parseFloat(boneco.style.top),
+            mouseX: evento.clientX,
+            mouseY: evento.clientY,
+            dedo: evento.pointerId,
+            ultimoAviso: 0
+        };
+
+        boneco.classList.add("arrastando");
+    });
+}
+
+document.addEventListener("pointermove", function(evento) {
+    if (!arrasteMeu || evento.pointerId !== arrasteMeu.dedo) {
+        return;
+    }
+
+    // O dedo anda em pixels da TELA; o token, em pixels do MAPA (que está
+    // ampliado por escalaMapa). Dividindo, os dois andam juntos.
+    arrasteMeu.x += (evento.clientX - arrasteMeu.mouseX) / escalaMapa;
+    arrasteMeu.y += (evento.clientY - arrasteMeu.mouseY) / escalaMapa;
+    arrasteMeu.mouseX = evento.clientX;
+    arrasteMeu.mouseY = evento.clientY;
+
+    const boneco = camadaTokens.querySelector(`[data-id="${CSS.escape(arrasteMeu.id)}"]`);
+
+    if (boneco) {
+        boneco.style.left = `${arrasteMeu.x}px`;
+        boneco.style.top = `${arrasteMeu.y}px`;
+        esconderSeNaNevoa(boneco);
+    }
+
+    // Os outros veem andando, no máximo 20 vezes por segundo
+    const agora = Date.now();
+
+    if (agora - arrasteMeu.ultimoAviso >= 50) {
+        arrasteMeu.ultimoAviso = agora;
+        Armazenamento.avisarAoVivo("token", { id: arrasteMeu.id, x: arrasteMeu.x, y: arrasteMeu.y });
+    }
+});
+
+async function soltarMeuToken(evento) {
+    if (!arrasteMeu || evento.pointerId !== arrasteMeu.dedo) {
+        return;
+    }
+
+    const { id, x, y } = arrasteMeu;
+    arrasteMeu = null;
+    posicaoEnviando = { id, x, y };
+
+    const boneco = camadaTokens.querySelector(`[data-id="${CSS.escape(id)}"]`);
+    if (boneco) boneco.classList.remove("arrastando");
+
+    // Posição final na hora para todos; o banco confirma logo depois
+    Armazenamento.avisarAoVivo("token", { id, x, y });
+
+    const { error } = await clienteSupabase.rpc("mover_meu_token", {
+        p_campanha: idCampanhaAtual,
+        p_x: x,
+        p_y: y
+    });
+
+    if (error) {
+        // Não gravou: o token volta para onde o banco diz
+        console.warn("mover_meu_token:", error.message);
+        posicaoEnviando = null;
+        desenharTokens();
+        return;
+    }
+
+    // Gravou. Daqui a pouco quem manda de novo é o banco (se o mestre
+    // mover meu token depois, eu vejo o movimento dele).
+    setTimeout(function() {
+        if (posicaoEnviando && posicaoEnviando.x === x && posicaoEnviando.y === y) {
+            posicaoEnviando = null;
+            desenharTokens();
+        }
+    }, 3000);
+}
+
+document.addEventListener("pointerup", soltarMeuToken);
+document.addEventListener("pointercancel", soltarMeuToken);
 
 // O mestre trocou meu personagem ou me tirou: atualiza na hora
 function acompanharMinhaConta() {
@@ -956,17 +1155,17 @@ async function iniciarModoJogador() {
         return;
     }
 
-    // Conta de jogador: confere o pedido e pega o personagem da conta
+    // Confere a entrada e pega o personagem que está no banco
     // (antes de baixar a campanha: pedido pendente não pode ler os dados)
-    if (!data.session.user.is_anonymous) {
-        const podeFicar = await aplicarPersonagemDaConta(true);
+    entrouSemConta = Boolean(data.session.user.is_anonymous);
 
-        if (!podeFicar) {
-            return;
-        }
+    const podeFicar = await aplicarPersonagemDaConta(true);
 
-        acompanharMinhaConta();
+    if (!podeFicar) {
+        return;
     }
+
+    acompanharMinhaConta();
 
     try {
         // Nome, capa e código da campanha. As regras do banco só deixam
@@ -999,6 +1198,18 @@ async function iniciarModoJogador() {
         desenharImagens();
 
         Armazenamento.ligarTempoReal();
+
+        // Já tinha escolhido neste aparelho antes dessa regra existir?
+        // Grava no banco, para travar e o mestre poder ver.
+        if (lerEscolha() && !personagemDaConta) {
+            const travado = await travarEscolhaNoBanco(lerEscolha());
+
+            if (travado && travado !== meuPersonagem) {
+                guardarEscolha(travado);
+            }
+
+            desenharTokens();
+        }
 
         // Primeira vez nesta campanha: pergunta quem ele é
         if (lerEscolha() === null && !personagemDaConta) {

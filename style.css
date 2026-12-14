@@ -2867,6 +2867,30 @@ body.visao-jogadores {
     color: #fff;
 }
 
+/* V4: meu token pode ser arrastado por mim */
+.visao-jogadores .boneco.token-arrastavel {
+    cursor: grab;
+    touch-action: none;          /* o dedo arrasta o token, não a página */
+}
+
+/* Enquanto arrasto: segue a mão sem atraso e fica por cima dos outros */
+.visao-jogadores .boneco.token-arrastavel.arrastando {
+    cursor: grabbing;
+    transition: none;
+    z-index: 5;
+}
+
+/* Meu token dentro da névoa: os outros não veem, mas eu vejo (apagadinho) */
+.visao-jogadores .boneco.meu-token.na-nevoa {
+    visibility: visible;
+    opacity: 0.5;
+}
+
+/* Personagem travado: o botão "👤" só mostra o nome */
+#botao-meu-personagem.travado {
+    cursor: default;
+}
+
 /* Meu personagem no mapa: etiqueta "Você" embaixo do token */
 .visao-jogadores .boneco.meu-token::after {
     content: "Você";

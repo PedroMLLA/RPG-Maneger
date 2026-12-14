@@ -40,7 +40,8 @@ A entrada antiga, só com o código ("só assistir"), continua funcionando.
       aparece ao vivo para todos, e o mestre pode rolar escondido.
 - [ ] **Área de poder:** círculo, cone e linha que o jogador coloca, arrasta e redimensiona
       no mapa. Todos veem. É só uma marcação, sem efeito no jogo. O mestre apaga qualquer uma.
-- [ ] **Jogador move o próprio token**, com um botão do mestre para travar os movimentos.
+- [x] **Jogador move o próprio token** (`supabase/07-meu-personagem.sql`). O personagem escolhido
+  fica travado: só o mestre troca no Painel. Falta: botão do mestre para travar os movimentos.
 - [ ] **Jogador cuida da própria ficha:** vida, sanidade e itens do próprio personagem.
 - [ ] **Ping no mapa:** um círculo piscando onde o jogador tocou, para todos verem ("vou pra cá!").
 
