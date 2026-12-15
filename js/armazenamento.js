@@ -40,6 +40,11 @@ const TIPOS_DE_DADO = {
     // Névoa do mapa: se está ligada e o que o mestre já revelou (nevoa.js)
     nevoa:           { nome: "nevoa",             daCampanha: true },
 
+    // Áreas de poder no mapa (areas.js). "soPorFuncao": quem grava são as
+    // funções do banco (08-areas.sql), nunca o salvar() daqui. Assim o
+    // jogador também pode, e só nas áreas dele.
+    areas:           { nome: "areas",             daCampanha: true, semBackup: true, soPorFuncao: true },
+
     // Anúncio na tela dos jogadores ("Nero está morrendo"). É da campanha
     // para chegar, pelo banco, aos jogadores de outros aparelhos.
     anuncio:         { nome: "anuncio",           daCampanha: true, semBackup: true },
@@ -497,6 +502,12 @@ const Armazenamento = {
         }
     },
 
+    // Muda só a cópia local (e avisa as outras janelas deste navegador).
+    // Para o que já foi gravado no banco por uma função dele.
+    guardarCopia(tipo, valor) {
+        localStorage.setItem(nomeNoStorage(tipo), JSON.stringify(valor));
+    },
+
     // Grava um dado numa campanha que NÃO é a aberta agora e espera o
     // banco confirmar (ex.: os fixos, logo depois de criar a campanha).
     async salvarEmCampanha(tipo, idCampanha, valor) {
@@ -544,6 +555,10 @@ const Armazenamento = {
                 // O banco manda: atualiza a cópia local
                 const texto = info.texto ? linha.valor : JSON.stringify(linha.valor);
                 localStorage.setItem(nomeLocal, texto);
+
+            } else if (info.soPorFuncao) {
+                // Não está no banco: a cópia local é velha
+                localStorage.removeItem(nomeLocal);
 
             } else if (!somenteLer && localStorage.getItem(nomeLocal) !== null) {
                 // Só existe aqui: sobe para o banco

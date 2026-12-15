@@ -108,6 +108,7 @@
                     <button id="botao-iniciativa" title="Mostrar/esconder a iniciativa">⚔️ Iniciativa</button>
                     <button id="botao-escolher-mapa" title="Trocar a imagem do mapa">🗺️ Trocar mapa</button>
                     <button id="botao-nevoa" title="Esconder partes do mapa dos jogadores">🌫️ Névoa</button>
+                    <button id="botao-area" title="Marcar um círculo, cone ou linha no mapa">✨ Área</button>
 
                     <input type="file" id="arquivo-mapa" accept="image/*" hidden>
                 </div>
@@ -134,6 +135,14 @@
                             <button id="nevoa-cobrir-tudo">Cobrir tudo</button>
                         </div>
                     </div>
+                </div>
+
+                <!-- Área de poder (abre no botão ✨): escolher já coloca no mapa -->
+                <div id="painel-areas" hidden>
+                    <button type="button" data-forma="circulo">● Círculo</button>
+                    <button type="button" data-forma="cone">◢ Cone</button>
+                    <button type="button" data-forma="linha">▬ Linha</button>
+                    <button type="button" id="apagar-areas" title="Tirar todas as áreas do mapa, inclusive as dos jogadores">Apagar todas</button>
                 </div>
 
                 <!-- Círculo que mostra o tamanho do pincel embaixo do mouse -->
@@ -457,6 +466,8 @@
     <script src="js/mapa.js"></script>
     <script src="js/regua.js"></script>
     <script src="js/nevoa-mestre.js"></script>
+    <script src="js/areas.js"></script>
+    <script src="js/areas-mestre.js"></script>
     <script src="js/iniciativa.js"></script>
     <script src="js/tokens-mapa.js"></script>
     <script src="js/personagens.js"></script>

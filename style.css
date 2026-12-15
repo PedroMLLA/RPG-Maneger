@@ -1159,6 +1159,179 @@ header h1 .marca,
     display: none;
 }
 
+/* ---------- Áreas de poder (areas.js) ---------- */
+.camada-areas {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;          /* só a etiqueta e a bolinha recebem cliques */
+}
+
+.area-forma {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: visible;             /* o desenho sai da origem para todo lado */
+}
+
+.area-forma path {
+    fill: var(--cor-area);
+    fill-opacity: 0.28;
+    stroke: var(--cor-area);
+    stroke-width: 2.5px;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;   /* contorno igual em qualquer zoom */
+}
+
+/* A etiqueta e a bolinha dividem pelo zoom para ter sempre o mesmo
+   tamanho NA TELA (igual à alça do cone de visão) */
+.area-chip {
+    position: absolute;
+    padding: 0 0 26px;
+    translate: -50% -100%;
+    transform-origin: bottom center;
+    scale: calc(1 / var(--escala-mapa, 1));
+}
+
+.area-chip.embaixo {
+    padding: 26px 0 0;
+    translate: -50% 0;
+    transform-origin: top center;
+}
+
+.area-chip-caixa {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 12px;
+
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--texto);
+
+    background: rgba(var(--painel-rgb), 0.92);
+    border: 2px solid var(--cor-area);
+    border-radius: var(--pilula);
+}
+
+.area-chip-caixa span {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.area-chip button {
+    display: none;
+}
+
+/* A área é minha (ou sou o mestre): a etiqueta arrasta e tem o × */
+.area-chip.posso-mexer .area-chip-caixa {
+    padding-right: 4px;
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+}
+
+.area-chip.posso-mexer .area-chip-caixa:active {
+    cursor: grabbing;
+}
+
+.area-chip.posso-mexer button {
+    display: block;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+
+    font-size: 20px;
+    line-height: 1;
+    color: var(--texto-suave);
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+}
+
+.area-chip.posso-mexer button:hover {
+    color: #fff;
+    background: var(--destaque);
+}
+
+.area-alca {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    translate: -50% -50%;
+    scale: calc(1 / var(--escala-mapa, 1));
+
+    background: var(--cor-area);
+    border: 3px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+
+    cursor: grab;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+/* O dedo é mais grosso que o mouse: aumenta a parte que recebe o toque */
+.area-alca::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+}
+
+/* Painel com as três formas, logo acima dos botões */
+#painel-areas {
+    position: absolute;
+    left: 50%;
+    bottom: 70px;
+    z-index: 30;
+    translate: -50% 0;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 6px;
+
+    background: rgba(var(--painel-rgb), 0.92);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra);
+}
+
+.visao-jogadores #painel-areas {
+    position: fixed;
+    bottom: 76px;
+    z-index: 60;
+}
+
+#painel-areas[hidden] {
+    display: none;
+}
+
+#painel-areas button {
+    padding: 9px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--texto);
+    background: transparent;
+    border-color: transparent;
+    border-radius: var(--pilula);
+}
+
+#painel-areas button:hover {
+    background: var(--superficie-clara);
+}
+
+#painel-areas #apagar-areas {
+    color: var(--perigo-forte);
+}
+
 /* Token sem imagem: um disco com a inicial do nome */
 .boneco {
     position: absolute;
@@ -2815,6 +2988,18 @@ body.visao-jogadores {
 }
 
 
+/* As colunas de vida e itens ocupam a altura toda. Só os cartões recebem
+   o clique: no espaço vazio delas, ele passa para o mapa. */
+#grupo-jogadores,
+#inventarios-jogadores {
+    pointer-events: none;
+}
+
+#grupo-jogadores > *,
+#inventarios-jogadores > * {
+    pointer-events: auto;
+}
+
 /* O mapa dos jogadores aceita zoom e arraste com os dedos (jogador.js):
    "touch-action: none" impede o celular de dar o zoom dele na página toda */
 #mapa-jogadores {
@@ -2861,7 +3046,8 @@ body.visao-jogadores {
 }
 
 /* Ficha aberta: botão vermelho */
-#botao-minha-ficha.ativo {
+#botao-minha-ficha.ativo,
+#botao-area.botao-painel.ativo {
     background: var(--destaque);
     border-color: var(--destaque);
     color: #fff;
@@ -3019,10 +3205,15 @@ body.visao-jogadores {
     .botao-painel,
     .botao-painel:not(.botao-sempre) {
         display: block;
-        flex: 0 1 auto;
+        flex: none;
         min-width: 0;
-        padding: 10px 12px;
-        font-size: 13px;
+        padding: 11px 9px;
+        font-size: 12.5px;
+    }
+
+    /* Falta espaço? Só o botão com o nome do personagem encolhe */
+    #botao-meu-personagem {
+        flex: 0 1 auto;
     }
 
     .botao-painel[hidden] {

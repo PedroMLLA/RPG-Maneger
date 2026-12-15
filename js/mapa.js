@@ -104,6 +104,9 @@ arquivoMapa.addEventListener("change", function() {
 
         try {
             Armazenamento.salvar("mapa", imagemOtimizada);
+
+            // As áreas eram do mapa antigo
+            apagarTodasAsAreas();
         } catch (erro) {
             alert("O mapa foi aberto, mas é grande demais para ficar salvo.");
             console.error(erro);

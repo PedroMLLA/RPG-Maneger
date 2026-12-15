@@ -43,10 +43,19 @@
         <nav id="botoes-paineis">
             <button type="button" class="botao-painel" data-painel="grupo" hidden>❤ Grupo</button>
             <button type="button" class="botao-painel" data-painel="itens" hidden>🎒 Itens</button>
+            <!-- Só para quem tem personagem: marcar uma área de poder -->
+            <button type="button" class="botao-painel botao-sempre" id="botao-area" hidden>✨ Área</button>
             <!-- Estes dois aparecem também no PC (jogador que entrou pelo código) -->
             <button type="button" class="botao-painel botao-sempre" id="botao-minha-ficha" hidden>📜 Ficha</button>
             <button type="button" class="botao-painel botao-sempre" id="botao-meu-personagem" hidden>👤 Quem sou eu</button>
         </nav>
+
+        <!-- Área de poder (abre no botão ✨): escolher já coloca no mapa -->
+        <aside id="painel-areas" hidden>
+            <button type="button" data-forma="circulo">● Círculo</button>
+            <button type="button" data-forma="cone">◢ Cone</button>
+            <button type="button" data-forma="linha">▬ Linha</button>
+        </aside>
 
         <!-- "Quem é você?": o jogador escolhe o personagem dele -->
         <div id="janela-meu-personagem" class="janela-modal">
@@ -77,6 +86,7 @@
     <script src="js/ficha.js"></script>
     <script src="js/anuncios.js"></script>
     <script src="js/peso.js"></script>
+    <script src="js/areas.js"></script>
     <script src="js/jogador.js"></script>
     <!-- Enfeites de Natal (para tirar depois: apague esta linha) -->
     <script src="js/natal.js"></script>

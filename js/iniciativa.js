@@ -188,7 +188,7 @@ botaoNovaBatalha.addEventListener("click", function() {
     // confirm() mostra uma caixa com OK/Cancelar e devolve true ou false
     const confirmou = confirm(
         "Começar uma nova batalha?\n\n" +
-        "Todos os tokens saem do mapa e a iniciativa é zerada.\n" +
+        "Todos os tokens e as áreas saem do mapa e a iniciativa é zerada.\n" +
         "HP e sanidade dos personagens continuam como estão."
     );
 
@@ -210,6 +210,8 @@ botaoNovaBatalha.addEventListener("click", function() {
             salvarPersonagemNoStorage(id);
         }
     }
+
+    apagarTodasAsAreas();
 
     turnoAtual = 0;
     painelPersonagem.style.display = "none";

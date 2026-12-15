@@ -104,6 +104,9 @@ function ajustarNaTela() {
 
     conteudoMapa.style.transform =
         `translate(${sobraX}px, ${sobraY}px) scale(${escala})`;
+
+    // Para o CSS: os controles das áreas ficam do mesmo tamanho na tela
+    conteudoMapa.style.setProperty("--escala-mapa", escala);
 }
 
 
@@ -375,6 +378,12 @@ function atualizarBotoesMeuPersonagem(personagens) {
     // Travado no banco: o botão não abre a escolha (abrirEscolherPersonagem)
     botaoMeuPersonagem.classList.toggle("travado", Boolean(personagemDaConta));
     botaoMeuPersonagem.title = personagemDaConta ? "Só o mestre pode trocar o seu personagem" : "";
+
+    // Área de poder: só quem tem personagem no banco cria
+    botaoArea.hidden = !personagemDaConta;
+    if (botaoArea.hidden) mostrarPainelAreas(false);
+    desenharAreas();   // mudou de personagem? muda quais são "minhas"
+
     botaoMinhaFicha.hidden = !meu;
     botaoMinhaFicha.classList.toggle("ativo", Boolean(meu) && minhaFichaAberta);
 }
@@ -874,6 +883,36 @@ function esconderSeNaNevoa(boneco) {
     boneco.classList.toggle("na-nevoa", pontoNaNevoa(camadaNevoa, centroX, centroY));
 }
 
+// ----- Área de poder (V4, areas.js) -----
+ligarAreas({
+    // Só mexo nas áreas do meu personagem
+    podeMexer(area) {
+        return Boolean(personagemDaConta) && area.dono === personagemDaConta;
+    },
+    meuDono() { return personagemDaConta; },
+    escala() { return escalaMapa; },
+
+    // A área nova sai do meu token; se ele não está no mapa, aparece
+    // no meio da tela
+    lugarInicial() {
+        const boneco = camadaTokens.querySelector(`[data-id="${CSS.escape(personagemDaConta)}"]`);
+
+        if (boneco) {
+            return {
+                x: parseFloat(boneco.style.left) + boneco.offsetWidth / 2,
+                y: parseFloat(boneco.style.top) + boneco.offsetHeight / 2
+            };
+        }
+
+        const caixa = conteudoMapa.getBoundingClientRect();
+
+        return {
+            x: (window.innerWidth / 2 - caixa.left) / escalaMapa,
+            y: (window.innerHeight / 2 - caixa.top) / escalaMapa
+        };
+    }
+});
+
 // Redesenha a névoa e, depois, os tokens (que dependem dela)
 function atualizarNevoa() {
     desenharNevoa(camadaNevoa, imagemMapa, Armazenamento.ler("nevoa"));
@@ -1196,6 +1235,7 @@ async function iniciarModoJogador() {
         carregarMapa();
         atualizarNevoa();   // névoa e tokens
         desenharImagens();
+        desenharAreas();
 
         Armazenamento.ligarTempoReal();
 
