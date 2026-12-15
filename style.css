@@ -4242,6 +4242,29 @@ a.linha-campanha .situacao-campanha {
     color: var(--texto-suave);
 }
 
+/* Login: já tem uma conta do outro tipo conectada (V4) */
+.conta-errada {
+    margin-bottom: 14px;
+    padding: 12px 14px;
+
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--texto);
+
+    background: rgba(var(--destaque-rgb), 0.1);
+    border: 1px solid var(--destaque);
+    border-radius: var(--raio);
+}
+
+.conta-errada[hidden] {
+    display: none;
+}
+
+.conta-errada .botao-link {
+    margin-top: 6px;
+    padding: 0;
+}
+
 .ou-com-conta a {
     color: var(--destaque-forte);
     font-weight: 700;

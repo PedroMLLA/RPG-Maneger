@@ -1,8 +1,8 @@
 // Login com e-mail e senha (Supabase Auth): entrar ou criar conta.
 //   login.html              → mestre, depois vai para a roda de campanhas
 //   login.html?para=jogador → jogador (V4), depois vai para "Minhas campanhas"
-// É a mesma conta nos dois casos: quem é mestre de uma campanha pode ser
-// jogador de outra.
+// São contas separadas (V4): conta de jogador não entra nas telas do
+// mestre, e conta de mestre não entra em "Minhas campanhas".
 
 const formularioLogin = document.getElementById("formulario-login");
 const tituloLogin = document.getElementById("titulo-login");
@@ -30,14 +30,47 @@ if (ehJogador) {
 let modo = "entrar";
 
 
-// Já está logado (com conta de verdade)? Nem mostra o formulário.
+// A conta serve para esta tela? (mestre aqui, jogador em ?para=jogador)
+function contaCerta(usuario) {
+    return ehContaDeJogador(usuario) === ehJogador;
+}
+
+// Texto para quando a conta é do tipo errado
+function textoContaErrada(usuario) {
+    if (ehJogador) {
+        return "Essa é uma conta de mestre. Para jogar, crie uma conta de jogador (com outro e-mail).";
+    }
+
+    const nome = (usuario.user_metadata && usuario.user_metadata.nome) || "";
+    return `Você está conectado como jogador${nome ? ` (${nome})` : ""}. Para entrar como mestre, saia dessa conta ou entre com a conta de mestre aqui embaixo.`;
+}
+
+const avisoContaErrada = document.getElementById("conta-errada");
+
+// Já está logado? Se a conta serve, nem mostra o formulário.
 // A "conta anônima" de quem entrou só com o código não conta.
+// Conta do tipo errado (V4): avisa e oferece sair dela.
 clienteSupabase.auth.getSession().then(function(resposta) {
     const sessao = resposta.data.session;
 
-    if (sessao && !sessao.user.is_anonymous) {
-        window.location.href = PAGINA_DEPOIS_DO_LOGIN;
+    if (!sessao || sessao.user.is_anonymous) {
+        return;
     }
+
+    if (contaCerta(sessao.user)) {
+        window.location.href = PAGINA_DEPOIS_DO_LOGIN;
+        return;
+    }
+
+    document.getElementById("texto-conta-errada").textContent = textoContaErrada(sessao.user);
+    avisoContaErrada.hidden = false;
+});
+
+// "Sair dessa conta": só neste aparelho (scope local)
+document.getElementById("botao-sair-conta").addEventListener("click", async function() {
+    await clienteSupabase.auth.signOut({ scope: "local" });
+    avisoContaErrada.hidden = true;
+    mostrarMensagem("Pronto, você saiu. Agora é só entrar com a outra conta.", "aviso");
 });
 
 
@@ -108,7 +141,7 @@ formularioLogin.addEventListener("submit", async function(event) {
 
     try {
         if (modo === "entrar") {
-            const { error } = await clienteSupabase.auth.signInWithPassword({
+            const { data, error } = await clienteSupabase.auth.signInWithPassword({
                 email: email,
                 password: senha
             });
@@ -118,6 +151,17 @@ formularioLogin.addEventListener("submit", async function(event) {
                 return;
             }
 
+            // Conta do tipo errado (ex.: conta de jogador no login do mestre)
+            if (!contaCerta(data.user)) {
+                await clienteSupabase.auth.signOut({ scope: "local" });
+                mostrarMensagem(ehJogador
+                    ? "Essa é uma conta de mestre. Para jogar, crie uma conta de jogador (com outro e-mail)."
+                    : "Essa é uma conta de jogador. Entre com a sua conta de mestre.", "erro");
+                return;
+            }
+
+            avisoContaErrada.hidden = true;
+
             window.location.href = PAGINA_DEPOIS_DO_LOGIN;
 
         } else {
@@ -126,7 +170,8 @@ formularioLogin.addEventListener("submit", async function(event) {
                 password: senha,
                 options: {
                     // Fica guardado na conta (o mestre vê este nome, nunca o e-mail)
-                    data: ehJogador ? { nome: campoNome.value.trim() } : {},
+                    // tipo "jogador" separa a conta de jogador da de mestre
+                    data: ehJogador ? { tipo: "jogador", nome: campoNome.value.trim() } : {},
                     // Para onde o link de confirmação do e-mail leva
                     emailRedirectTo: new URL(PAGINA_DEPOIS_DO_LOGIN, window.location.href).href
                 }

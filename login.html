@@ -30,6 +30,12 @@
 
         <h2 id="titulo-login">Entrar</h2>
 
+        <!-- V4: já tem uma conta do outro tipo conectada neste navegador -->
+        <div id="conta-errada" class="conta-errada" hidden>
+            <p id="texto-conta-errada"></p>
+            <button type="button" id="botao-sair-conta" class="botao-link">Sair dessa conta</button>
+        </div>
+
         <!-- Só ao criar conta de jogador: o nome que o mestre vai ver -->
         <div id="grupo-nome" hidden>
             <label for="nome-login">Seu nome</label>

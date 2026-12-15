@@ -145,7 +145,8 @@ async function iniciarMinhasCampanhas() {
     const { data } = await clienteSupabase.auth.getSession();
     const sessao = data.session;
 
-    if (!sessao || sessao.user.is_anonymous) {
+    // Conta de mestre também não: o login de jogador avisa e oferece sair
+    if (!sessao || sessao.user.is_anonymous || !ehContaDeJogador(sessao.user)) {
         window.location.replace("login.html?para=jogador");
         return;
     }
