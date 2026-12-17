@@ -183,3 +183,7 @@ async function migrarImagensParaStorage() {
 }
 
 migrarImagensParaStorage();
+
+
+// Chat da campanha (chat.js): só aparece se o banco responder
+ligarChat();

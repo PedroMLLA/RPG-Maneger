@@ -1239,6 +1239,9 @@ async function iniciarModoJogador() {
 
         Armazenamento.ligarTempoReal();
 
+        // Chat da campanha (chat.js)
+        ligarChat();
+
         // Já tinha escolhido neste aparelho antes dessa regra existir?
         // Grava no banco, para travar e o mestre poder ver.
         if (lerEscolha() && !personagemDaConta) {

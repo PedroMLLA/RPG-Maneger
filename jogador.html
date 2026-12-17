@@ -41,12 +41,14 @@
         <!-- Só no celular: botões que abrem a vida e os itens numa gaveta
              (no PC os painéis já ficam sempre nas laterais) -->
         <nav id="botoes-paineis">
-            <button type="button" class="botao-painel" data-painel="grupo" hidden>❤ Grupo</button>
-            <button type="button" class="botao-painel" data-painel="itens" hidden>🎒 Itens</button>
+            <button type="button" class="botao-painel" data-painel="grupo" hidden>❤ <span class="rotulo">Grupo</span></button>
+            <button type="button" class="botao-painel" data-painel="itens" hidden>🎒 <span class="rotulo">Itens</span></button>
             <!-- Só para quem tem personagem: marcar uma área de poder -->
-            <button type="button" class="botao-painel botao-sempre" id="botao-area" hidden>✨ Área</button>
+            <button type="button" class="botao-painel botao-sempre" id="botao-area" hidden>✨ <span class="rotulo">Área</span></button>
+            <!-- Chat da campanha (aparece quando o banco responde) -->
+            <button type="button" class="botao-painel botao-sempre" id="botao-chat" hidden>💬 <span class="rotulo">Chat</span></button>
             <!-- Estes dois aparecem também no PC (jogador que entrou pelo código) -->
-            <button type="button" class="botao-painel botao-sempre" id="botao-minha-ficha" hidden>📜 Ficha</button>
+            <button type="button" class="botao-painel botao-sempre" id="botao-minha-ficha" hidden>📜 <span class="rotulo">Ficha</span></button>
             <button type="button" class="botao-painel botao-sempre" id="botao-meu-personagem" hidden>👤 Quem sou eu</button>
         </nav>
 
@@ -87,6 +89,7 @@
     <script src="js/anuncios.js"></script>
     <script src="js/peso.js"></script>
     <script src="js/areas.js"></script>
+    <script src="js/chat.js"></script>
     <script src="js/jogador.js"></script>
     <!-- Enfeites de Natal (para tirar depois: apague esta linha) -->
     <script src="js/natal.js"></script>

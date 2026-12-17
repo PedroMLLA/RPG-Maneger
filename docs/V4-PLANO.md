@@ -36,8 +36,9 @@ A entrada antiga, só com o código ("só assistir"), continua funcionando.
 
 ## Etapa 3 — Poder para o jogador
 
-- [ ] **Rolagem de dados compartilhada:** d4 a d100 com modificador (ex.: 2d6+3). O histórico
-      aparece ao vivo para todos, e o mestre pode rolar escondido.
+- [x] **Chat da campanha** (`supabase/09-chat.sql`): conversa em grupo (todos, com o mestre) e
+      particulares com qualquer um. Particular só quem participa lê. (No lugar da rolagem de dados,
+      que o Pedro não quis.)
 - [x] **Área de poder** (`supabase/08-areas.sql`): círculo, cone e linha que o jogador coloca, arrasta e redimensiona
       no mapa. Todos veem. É só uma marcação, sem efeito no jogo. O mestre apaga qualquer uma.
 - [x] **Jogador move o próprio token** (`supabase/07-meu-personagem.sql`). O personagem escolhido

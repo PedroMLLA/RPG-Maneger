@@ -348,12 +348,14 @@ header h1 .marca,
 }
 
 /* Painel do Mestre: pílula com contorno */
+#botoes-header #botao-chat,
 #botoes-header #botao-modo-mestre {
     background: transparent;
     border-color: var(--borda-forte);
     color: var(--texto);
 }
 
+#botoes-header #botao-chat:hover,
 #botoes-header #botao-modo-mestre:hover {
     border-color: var(--texto-suave);
     background: var(--superficie);
@@ -1330,6 +1332,286 @@ header h1 .marca,
 
 #painel-areas #apagar-areas {
     color: var(--perigo-forte);
+}
+
+/* ---------- Chat (chat.js) ---------- */
+/* Painel na lateral direita, por cima do mapa */
+#painel-chat {
+    position: fixed;
+    top: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 300;
+    width: min(360px, calc(100vw - 24px));
+
+    display: flex;
+    flex-direction: column;
+
+    background: rgba(var(--painel-rgb), 0.97);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--borda-forte);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra);
+
+    animation: chat-entrando 0.25s var(--curva) both;
+}
+
+/* No mapa do mestre, começa abaixo do cabeçalho (não cobre os botões dele) */
+body:not(.visao-jogadores) #painel-chat {
+    top: calc(var(--altura-header) + 8px);
+}
+
+#painel-chat[hidden] {
+    display: none;
+}
+
+@keyframes chat-entrando {
+    from { opacity: 0; translate: 24px 0; }
+}
+
+.topo-chat {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 12px 6px 16px;
+}
+
+.topo-chat h2 {
+    font-size: 22px;
+}
+
+#fechar-chat {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--texto-suave);
+    background: transparent;
+    border-color: transparent;
+    border-radius: 50%;
+}
+
+#fechar-chat:hover {
+    color: var(--texto);
+    background: var(--superficie-clara);
+}
+
+/* As conversas: pílulas que rolam para o lado se não couberem */
+#conversas-chat {
+    display: flex;
+    gap: 6px;
+    padding: 6px 12px 10px;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--borda);
+    scrollbar-width: thin;
+    scrollbar-color: var(--borda-forte) transparent;
+}
+
+#conversas-chat button {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 170px;
+    padding: 6px 12px;
+
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--texto-suave);
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: var(--pilula);
+}
+
+#conversas-chat button span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#conversas-chat button:hover {
+    color: var(--texto);
+}
+
+#conversas-chat button.ativa {
+    color: #fff;
+    background: var(--destaque);
+    border-color: var(--destaque);
+}
+
+/* Bolinha com o número de não lidas (no botão e nas conversas) */
+.contador-chat {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    color: #fff;
+
+    background: var(--destaque);
+    border-radius: var(--pilula);
+}
+
+.contador-chat[hidden] {
+    display: none;
+}
+
+#botao-chat {
+    position: relative;
+    overflow: visible;            /* a bolinha sai um pouco da borda */
+}
+
+/* No botão, a bolinha fica no canto, por cima */
+#botao-chat > .contador-chat {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    box-shadow: 0 0 0 2px var(--fundo);
+}
+
+#botao-chat.ativo,
+#botoes-header #botao-chat.ativo {
+    color: #fff;
+    background: var(--destaque);
+    border-color: var(--destaque);
+}
+
+/* Chegou mensagem com o chat fechado: o botão dá um pulinho */
+#botao-chat.chegou {
+    animation: chat-chegou 0.5s var(--curva);
+}
+
+@keyframes chat-chegou {
+    30% { scale: 1.15; }
+}
+
+/* As mensagens */
+#mensagens-chat {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 12px;
+}
+
+.chat-vazio {
+    margin: auto 12px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--texto-apagado);
+}
+
+.mensagem-chat {
+    align-self: flex-start;
+    max-width: 85%;
+    padding: 7px 12px 5px;
+
+    background: var(--superficie-clara);
+    border-radius: 14px 14px 14px 4px;
+}
+
+/* As minhas ficam à direita, em vermelho */
+.mensagem-chat.minha {
+    align-self: flex-end;
+    background: var(--destaque);
+    border-radius: 14px 14px 4px 14px;
+}
+
+.mensagem-chat strong {
+    display: block;
+    font-size: 12px;
+    color: var(--sanidade);
+}
+
+/* O mestre aparece em dourado no grupo */
+.mensagem-chat.do-mestre {
+    border: 1px solid rgba(255, 176, 46, 0.5);
+}
+
+.mensagem-chat.do-mestre strong {
+    color: #ffb02e;
+}
+
+.mensagem-chat p {
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;          /* link enorme não estoura a bolha */
+    color: var(--texto);
+}
+
+.mensagem-chat.minha p {
+    color: #fff;
+}
+
+.mensagem-chat time {
+    display: block;
+    margin-top: 2px;
+    font-size: 10px;
+    text-align: right;
+    color: var(--texto-suave);
+}
+
+.mensagem-chat.minha time {
+    color: rgba(255, 255, 255, 0.75);
+}
+
+#aviso-chat {
+    margin: 0 12px 8px;
+    font-size: 13px;
+    color: var(--perigo-forte);
+}
+
+#aviso-chat[hidden] {
+    display: none;
+}
+
+#form-chat {
+    display: flex;
+    gap: 6px;
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--borda);
+}
+
+#texto-chat {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+#enviar-chat {
+    flex: none;
+    padding: 8px 16px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--destaque);
+    border-color: var(--destaque);
+}
+
+#enviar-chat:disabled {
+    opacity: 0.5;
+}
+
+/* Celular: o chat ocupa a tela toda */
+@media (max-width: 760px) {
+    #painel-chat {
+        inset: 0;
+        width: auto;
+        border-radius: 0;
+        border: none;
+    }
+
+    /* Com o chat aberto, os botões do rodapé do jogador saem da frente */
+    .chat-aberto #botoes-paineis {
+        display: none;
+    }
 }
 
 /* Token sem imagem: um disco com a inicial do nome */
@@ -4764,5 +5046,23 @@ a.linha-campanha .situacao-campanha {
 
     .natal .neve {
         display: none;
+    }
+}
+
+/* Celular estreito: os botões do jogador mostram só o ícone
+   (fica no fim do arquivo para valer por cima das outras regras) */
+@media (max-width: 480px) {
+    .botao-painel .rotulo {
+        display: none;
+    }
+
+    .botao-painel,
+    .botao-painel:not(.botao-sempre) {
+        padding: 11px 13px;
+        font-size: 16px;
+    }
+
+    #botao-meu-personagem {
+        font-size: 12.5px;
     }
 }

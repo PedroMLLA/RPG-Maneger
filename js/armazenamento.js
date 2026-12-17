@@ -62,6 +62,10 @@ const TIPOS_DE_DADO = {
     // celular lembra só o seu (e dois jogadores podem escolher o mesmo).
     meusPersonagens: { nome: "meusPersonagens" },
 
+    // Chat: até onde li cada conversa, em CADA campanha, neste aparelho
+    // { idDaCampanha: { conversa: horário } }. Nunca vai para o banco.
+    chatLido:        { nome: "chatLido" },
+
     // Aviso rápido entre a janela do Painel do Mestre e o mapa
     inimigoParaMapa: { nome: "inimigoParaMapa" }
 };
